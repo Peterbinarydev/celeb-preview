@@ -16,9 +16,11 @@ Opening `home.html` by double-click works too; the folder links need the server.
 
 - 113 pages: home, catalog (3 pages + empty state), login, register, contact, forgot-password,
   90 booking/donation/fan-card pages (celebrity ids 9-38), 8 membership cards.
-- `dashboard/index.html` is a static member dashboard: demo data only, gated behind a
-  "Load demo data" button. It reads the same 30-celeb roster as the catalogue. No account
-  data, no network calls. The live site's `/user/dashboard` requires a real login (302 -> `/login`).
+- `login/`, `register/` and `dashboard/index.html` form a working static account flow backed by
+  `localStorage` (no server). A new account starts **empty**: no requests, no pending, no confirmed.
+  The 5 sample bookings are only loaded by the explicit "Load demo data" button on the signed-out
+  screen. Login validates email + password against registered users and shows inline errors.
+  The live site's `/user/dashboard` requires a real login (302 -> `/login`).
 - The roster is 30 celebrities over 3 catalog pages, **10 per page** (ids 9-18 / 19-28 / 29-38).
   `?page=2` and `?page=3` work; anything past 3 lands on `book_celebrity/empty.html`.
 - Counts are computed per page (`Showing 1 to 10 of 30`), not copied from the live template.

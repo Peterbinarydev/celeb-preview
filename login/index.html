@@ -329,10 +329,10 @@
             
             
             <!-- Login Form -->
-            <form class="space-y-6" action="../login" method="POST" 
+            <form class="space-y-6" action="../dashboard/index.html" method="GET" onsubmit="return false" 
                   x-data="{ isSubmitting: false }" 
                   @submit="console.log('Form submitting...'); isSubmitting = true">
-                <input type="hidden" name="_token" value="A6iWsH3izYIcytpe0NQMdm0xGs3bKen2mjBbfmkG">                
+                <input type="hidden" name="_token" value="A6iWsH3izYIcytpe0NQMdm0xGs3bKen2mjBbfmkG"><p id="authErr" class="hidden rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3"></p>                
                 <!-- Email Field -->
                 <div class="space-y-2">
                     <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -636,6 +636,64 @@
             lucide.createIcons();
         });
     </script>
+<script>
+/* Static-demo account store. localStorage only - this mirror has no server. */
+window.CelebifyAuth = (function () {
+  var USERS = 'celebify.users';
+  var SESSION = 'celebify.session';
+  function read(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  return {
+    users: function () { return read(USERS, []); },
+    current: function () {
+      var email = read(SESSION, null);
+      return email ? this.users().filter(function (u) { return u.email === email; })[0] || null : null;
+    },
+    register: function (u) {
+      var users = this.users();
+      if (users.some(function (x) { return x.email === u.email; })) return { ok: false, error: 'An account with that email already exists.' };
+      users.push({ name: u.name, email: u.email, password: u.password, phone: u.phone || '', since: new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }), plan: 'Free', bookings: [] });
+      write(USERS, users);
+      write(SESSION, u.email);
+      return { ok: true };
+    },
+    login: function (email, password) {
+      var u = this.users().filter(function (x) { return x.email === email; })[0];
+      if (!u) return { ok: false, error: 'No account found for that email. Register first.' };
+      if (u.password !== password) return { ok: false, error: 'Incorrect password.' };
+      write(SESSION, email);
+      return { ok: true };
+    },
+    logout: function () { try { localStorage.removeItem(SESSION); } catch (e) {} },
+    save: function (user) {
+      var users = this.users().map(function (u) { return u.email === user.email ? user : u; });
+      write(USERS, users);
+    },
+    addBooking: function (b) {
+      var u = this.current();
+      if (!u) return false;
+      u.bookings = u.bookings || [];
+      u.bookings.unshift(b);
+      this.save(u);
+      return true;
+    }
+  };
+})();
+</script>
+<script>
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (!form.querySelector('input[name="password"]')) return;
+  e.preventDefault();
+  var email = (form.querySelector('input[name="email"]') || {}).value || '';
+  var pass = (form.querySelector('input[name="password"]') || {}).value || '';
+  var err = document.getElementById('authErr');
+  var r = CelebifyAuth.login(email.trim().toLowerCase(), pass);
+  if (!r.ok) { if (err) { err.textContent = r.error; err.classList.remove('hidden'); } return; }
+  if (err) err.classList.add('hidden');
+  location.href = '../dashboard/index.html';
+}, true);
+</script>
 </body>
 
 </html>
