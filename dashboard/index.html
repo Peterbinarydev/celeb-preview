@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth" :class="{ 'dark': darkMode }" x-data="{ darkMode: localStorage.getItem('darkMode') === 'true' || false }" x-init="$watch('darkMode', val => localStorage.setItem('darkMode', val))">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Remedy Celebify</title>
+    <meta name="description" content="Remedy Celebify, Book your favorite celebrity, make reservations, get tickets and lots more">
+    <meta name="keywords" content="Remedy Celebify, Book your favorite celebrity, make reservations, get tickets and lots more">
+
+    <!-- Favicons -->
+    <link href="../assets/brand/favicon.svg" rel="icon">
+    <link href="../assets/brand/brand.css" rel="stylesheet">
+    <link href="../assets/brand/favicon.ico" rel="icon" sizes="any">
+    <link href="../assets/brand/icon-512.png" rel="apple-touch-icon">
+    <meta name="theme-color" content="#0c4a6e">
+
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'display': ['Poppins', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'scale-in': 'scaleIn 0.4s ease-out',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Google Translate -->
+    <div class="gtranslate_wrapper"></div>
+    <script>
+        window.gtranslateSettings = {
+            "default_language": "en",
+            "detect_browser_language": true,
+            "languages": ["en", "fr", "de", "it", "es", "el", "ja", "ko", "ro", "pt", "id", "tr"],
+            "wrapper_selector": ".gtranslate_wrapper",
+            "switcher_horizontal_position": "right",
+            "switcher_vertical_position": "top"
+        }
+    </script>
+    <script src="https://cdn.gtranslate.net/widgets/latest/float.html" defer></script>
+
+    <!-- Custom Styles -->
+    <style>
+        [x-cloak] { display: none !important; }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #0ea5e9 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, #0c4a6e 0%, #075985 50%, #0369a1 100%);
+        }
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+
+<script>
+/* Pagination router: keeps the live URL shape (/book_celebrity/?page=2) working for the static copy. */
+(function () {
+  var m = /[?&]page=(\d+)/.exec(location.search);
+  if (!m) return;
+  var p = parseInt(m[1], 10);
+  if (!(p > 1)) return;
+  location.replace(p === 2 ? 'page-2/index.html' : p === 3 ? 'page-3/index.html' : 'empty.html');
+})();
+</script>
+<body class="font-sans text-gray-900 antialiased" x-data="{
+    mobileMenuOpen: false,
+    scrolled: false,
+    init() {
+        window.addEventListener('scroll', () => {
+            this.scrolled = window.scrollY > 50;
+        });
+    }
+}" x-init="init()">
+
+    <!-- Loading Spinner -->
+    <div id="loader" class="fixed inset-0 z-50 flex items-center justify-center bg-white" x-data="{ loading: true }" x-show="loading" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" x-init="setTimeout(() => loading = false, 1000)">
+        <div class="relative">
+            <div class="w-16 h-16 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <i data-lucide="star" class="w-6 h-6 text-primary-600"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button
+        x-show="scrolled"
+        @click="window.scrollTo({top: 0, behavior: 'smooth'})"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+        class="fixed bottom-6 right-6 z-40 p-3 bg-primary-600 text-white rounded-full shadow-lg hover:bg-primary-700 transition-all duration-300 hover:scale-110"
+        aria-label="Back to top"
+    >
+        <i data-lucide="chevron-up" class="w-5 h-5"></i>
+    </button>
+
+    <!-- Header -->
+    <header
+        class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 mb-4"
+        :class="scrolled ? 'bg-white dark:bg-gray-900 shadow-lg' : 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-sm'"
+    >
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 lg:h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="../home.html" class="flex items-center space-x-2">
+                        <img src="../assets/brand/logo.svg" alt="Remedy Celebify" class="brand-logo__light h-9 lg:h-11 w-auto max-w-[150px] lg:max-w-[180px]">
+                        <img src="../assets/brand/logo-dark.svg" alt="Remedy Celebify" class="brand-logo__dark h-9 lg:h-11 w-auto max-w-[150px] lg:max-w-[180px]" aria-hidden="true">
+                        <!-- <span class="text-xl lg:text-2xl font-display font-bold text-gray-900 hidden sm:block">Remedy Celebify</span> -->
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden lg:flex items-center space-x-8">
+                    <a href="../home.html" class="text-gray-800 hover:text-primary-600 transition-colors duration-300 font-medium">Home</a>
+                    <a href="#about" class="text-gray-800 hover:text-primary-600 transition-colors duration-300 font-medium">About</a>
+
+                    <!-- Services Dropdown -->
+                    <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                        <button class="text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300 font-medium flex items-center">
+                            Services
+                            <i data-lucide="chevron-down" class="w-4 h-4 ml-1 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                        </button>
+                        <div
+                            x-show="open"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 scale-95"
+                            x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-95"
+                            class="absolute top-full left-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-100 dark:border-gray-700 py-2"
+                            x-cloak
+                        >
+                            <a href=".//index.html" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                <i data-lucide="credit-card" class="w-4 h-4 mr-3 text-primary-600"></i>
+                                Apply for VIP Fan Card
+                            </a>
+                            <a href=".//index.html" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                <i data-lucide="heart" class="w-4 h-4 mr-3 text-primary-600"></i>
+                                Make Donations
+                            </a>
+                            <a href=".//index.html" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                <i data-lucide="calendar" class="w-4 h-4 mr-3 text-primary-600"></i>
+                                Reservations
+                            </a>
+                            <a href=".//index.html" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                <i data-lucide="users" class="w-4 h-4 mr-3 text-primary-600"></i>
+                                Meet & Greet
+                            </a>
+                        </div>
+                    </div>
+
+                    <a href="#brands" class="text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300 font-medium">Brands</a>
+                    <a href="../contact" class="text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300 font-medium">Contact</a>
+                </div>
+
+                <!-- CTA Button, Auth Links & Mobile Menu Toggle -->
+                <div class="flex items-center space-x-4">
+                                            <a href="../login" class="text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300 font-medium">Login</a>
+                        <a href="../register" class="text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300 font-medium">Register</a>
+                    
+                    <!-- Dark Mode Toggle -->
+                    <button @click="darkMode = !darkMode" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-300">
+                        <i data-lucide="sun" class="w-5 h-5" x-show="darkMode"></i>
+                        <i data-lucide="moon" class="w-5 h-5" x-show="!darkMode"></i>
+                    </button>
+
+                    <a href=".//index.html" class="hidden sm:inline-flex items-center px-6 py-2 bg-accent-500 text-white rounded-full font-medium hover:bg-accent-600 transition-all duration-300 hover:scale-105 shadow-lg">
+                        <i data-lucide="star" class="w-4 h-4 mr-2"></i>
+                        Book Now
+                    </a>
+
+                    <!-- Mobile Menu Button -->
+                    <button
+                        @click="mobileMenuOpen = !mobileMenuOpen"
+                        class="lg:hidden p-2 text-gray-800 hover:text-accent-500 transition-colors duration-300"
+                        aria-label="Toggle mobile menu"
+                    >
+                        <i data-lucide="menu" class="w-6 h-6" x-show="!mobileMenuOpen"></i>
+                        <i data-lucide="x" class="w-6 h-6" x-show="mobileMenuOpen" x-cloak></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div
+                x-show="mobileMenuOpen"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 -translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 -translate-y-2"
+                class="lg:hidden bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-100 dark:border-gray-700 mt-4 overflow-hidden"
+                x-cloak
+            >
+                <div class="px-4 py-6 space-y-4">
+                    <a href="../home.html" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300">Home</a>
+                    <a href="#about" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300">About</a>
+                    <div class="space-y-2">
+                        <div class="text-gray-900 dark:text-gray-100 font-medium">Services</div>
+                        <div class="pl-4 space-y-2">
+                            <a href=".//index.html" class="block text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300">Apply for VIP Fan Card</a>
+                            <a href=".//index.html" class="block text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300">Make Donations</a>
+                            <a href=".//index.html" class="block text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300">Reservations</a>
+                            <a href=".//index.html" class="block text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300">Meet & Greet</a>
+                        </div>
+                    </div>
+                    <a href="#brands" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300">Brands</a>
+                    <a href="../contact" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300">Contact</a>
+
+                                            <a href="../login" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300 mt-2">Login</a>
+                        <a href="../register" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300 mt-1">Register</a>
+                    
+                    <!-- Dark Mode Toggle for Mobile -->
+                    <button @click="darkMode = !darkMode" class="flex items-center gap-2 mt-4 p-3 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-300">
+                        <i data-lucide="sun" class="w-5 h-5" x-show="darkMode"></i>
+                        <i data-lucide="moon" class="w-5 h-5" x-show="!darkMode"></i>
+                        <span x-text="darkMode ? 'Light Mode' : 'Dark Mode'"></span>
+                    </button>
+
+                    <a href=".//index.html" class="inline-flex items-center px-6 py-3 bg-accent-500 text-white rounded-full font-medium hover:bg-accent-600 transition-all duration-300 mt-4">
+                        <i data-lucide="star" class="w-4 h-4 mr-2"></i>
+                        Book Now
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Dashboard -->
+    <div class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 pt-28 pb-16"
+
+         x-data="dashboard()"
+         x-init="boot()">
+
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+
+            <template x-if="profile.name"><div>
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-wider text-primary-600 dark:text-primary-400 mb-2">Member dashboard</p>
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">Welcome back, <span x-text="profile.name"></span></h1>
+                    <p class="text-gray-600 dark:text-gray-400 mt-2">Manage your bookings, fan cards and support tickets in one place.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="../book_celebrity/index.html" class="inline-flex items-center gap-2 px-5 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-full font-medium transition-colors">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        New booking
+                    </a>
+                    <button @click="signOut()" class="inline-flex items-center gap-2 px-5 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 rounded-full font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        Sign out
+                    </button>
+                </div>
+            </div>
+
+            </div></template>
+            <!-- Empty / signed-out state -->
+            <template x-if="!profile.name">
+                <div class="max-w-xl mx-auto text-center py-16 bg-white dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 rounded-2xl">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-primary-500/10 border border-primary-500/20 flex items-center justify-center">
+                        <i data-lucide="user" class="w-8 h-8 text-primary-600"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">You're signed out</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-8 px-6">Sign in to see your bookings. In this static preview the dashboard runs on demo data.</p>
+                    <div class="flex items-center justify-center gap-3">
+                        <a href="index.html?demo=1" class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-full font-medium transition-colors">Load demo data</a>
+                        <a href="../login/index.html" class="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-full font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">Go to login</a>
+                    </div>
+                </div>
+            </template>
+
+            <template x-if="profile.name">
+                <div class="space-y-8">
+
+                    <!-- Stat cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <template x-for="s in stats" :key="s.label">
+                            <div class="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400" x-text="s.label"></span>
+                                    <span class="w-10 h-10 rounded-full flex items-center justify-center" :class="s.tone">
+                                        <i :data-lucide="s.icon" class="w-5 h-5"></i>
+                                    </span>
+                                </div>
+                                <p class="text-3xl font-bold text-gray-900 dark:text-white" x-text="s.value"></p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1" x-text="s.note"></p>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                        <!-- Bookings -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-6 border-b border-gray-200 dark:border-gray-700">
+                                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Your bookings</h2>
+                                    <div class="flex gap-2">
+                                        <template x-for="f in ['all','upcoming','completed']" :key="f">
+                                            <button @click="filter = f"
+                                                    class="px-3 py-1.5 rounded-full text-sm font-medium border transition-colors capitalize"
+                                                    :class="filter === f ? 'bg-primary-600 border-primary-600 text-white' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'"
+                                                    x-text="f"></button>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                                    <template x-for="b in visibleBookings()" :key="b.ref">
+                                        <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors">
+                                            <img :src="b.img" :alt="b.celeb" class="w-14 h-14 rounded-xl object-cover object-center flex-shrink-0">
+                                            <div class="flex-1 min-w-0">
+                                                <p class="font-semibold text-gray-900 dark:text-white truncate" x-text="b.celeb"></p>
+                                                <p class="text-sm text-gray-500 dark:text-gray-400 truncate">
+                                                    <span x-text="b.type"></span> · <span x-text="b.date"></span> · <span x-text="b.ref"></span>
+                                                </p>
+                                            </div>
+                                            <div class="flex items-center gap-3">
+                                                <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide" :class="badgeFor(b.status)" x-text="b.status"></span>
+                                                <span class="font-semibold text-gray-900 dark:text-white" x-text="b.total"></span>
+                                                <a :href="b.link" class="p-2 rounded-lg text-gray-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors">
+                                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template x-if="visibleBookings().length === 0">
+                                        <p class="p-8 text-center text-gray-500 dark:text-gray-400">No bookings in this filter.</p>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- Saved celebrities -->
+                            <div class="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+                                <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Saved celebrities</h2>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                                    <template x-for="c in saved" :key="c.id">
+                                        <a :href="'../book_celebrity_now/' + c.id + '/booking/index.html'" class="group">
+                                            <div class="aspect-square rounded-xl overflow-hidden">
+                                                <img :src="c.img" :alt="c.name" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">
+                                            </div>
+                                            <p class="mt-2 text-sm font-medium text-gray-900 dark:text-white truncate" x-text="c.name"></p>
+                                        </a>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar -->
+                        <div class="space-y-6">
+                            <div class="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+                                <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Profile</h2>
+                                <div class="flex items-center gap-4 mb-6">
+                                    <div class="w-14 h-14 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white text-xl font-bold" x-text="initials"></div>
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-gray-900 dark:text-white truncate" x-text="profile.name"></p>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400 truncate" x-text="profile.email"></p>
+                                    </div>
+                                </div>
+                                <dl class="space-y-3 text-sm">
+                                    <div class="flex justify-between"><dt class="text-gray-500 dark:text-gray-400">Member since</dt><dd class="font-medium text-gray-900 dark:text-white" x-text="profile.since"></dd></div>
+                                    <div class="flex justify-between"><dt class="text-gray-500 dark:text-gray-400">Plan</dt><dd class="font-medium text-gray-900 dark:text-white" x-text="profile.plan"></dd></div>
+                                    <div class="flex justify-between"><dt class="text-gray-500 dark:text-gray-400">Fan cards</dt><dd class="font-medium text-gray-900 dark:text-white" x-text="fanCards"></dd></div>
+                                </dl>
+                            </div>
+
+                            <div class="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+                                <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Quick actions</h2>
+                                <div class="space-y-2">
+                                    <a href="../book_celebrity/index.html" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                        <i data-lucide="calendar-plus" class="w-5 h-5 text-primary-600"></i>
+                                        <span class="text-gray-700 dark:text-gray-200">Book a celebrity</span>
+                                    </a>
+                                    <a href="../membership_card/9/index.html" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                        <i data-lucide="credit-card" class="w-5 h-5 text-primary-600"></i>
+                                        <span class="text-gray-700 dark:text-gray-200">View membership card</span>
+                                    </a>
+                                    <a href="../contact/index.html" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                        <i data-lucide="life-buoy" class="w-5 h-5 text-primary-600"></i>
+                                        <span class="text-gray-700 dark:text-gray-200">Contact support</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+
+<footer class="bg-gray-900 text-white relative overflow-hidden">
+        <!-- Decorative Background -->
+        <div class="absolute inset-0 opacity-5">
+            <div class="absolute top-10 left-10 w-32 h-32 bg-primary-500 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-10 right-10 w-40 h-40 bg-accent-500 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="py-16">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Company Info -->
+                    <div class="lg:col-span-2">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <img src="../assets/brand/logo-dark.svg" alt="Remedy Celebify" class="h-11 w-auto max-w-[210px]">
+                            <span class="text-2xl font-display font-bold">Remedy Celebify</span>
+                        </div>
+                        <p class="text-gray-300 mb-6 leading-relaxed">Connect with your favorite celebrities. Book meet & greets, get VIP access, and create unforgettable memories with the stars you love.</p>
+
+                        <!-- Contact Info -->
+                        <div class="space-y-3" id="contact">
+                            <div class="flex items-center space-x-3 text-gray-300">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-primary-500 flex-shrink-0"></i>
+                                <span>30 Commercial Road, Fratton, Australia</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-gray-300">
+                                <i data-lucide="phone" class="w-5 h-5 text-primary-500 flex-shrink-0"></i>
+                                <span>+1 (555) 000-0000</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-gray-300">
+                                <i data-lucide="mail" class="w-5 h-5 text-primary-500 flex-shrink-0"></i>
+                                <span>support@remedycodes.store</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Links -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-6">Quick Links</h3>
+                        <ul class="space-y-3">
+                            <li><a href="../home.html" class="text-gray-300 hover:text-primary-400 transition-colors duration-300 flex items-center group">
+                                <i data-lucide="chevron-right" class="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform duration-300"></i>
+                                Home
+                            </a></li>
+                            <li><a href="#about" class="text-gray-300 hover:text-primary-400 transition-colors duration-300 flex items-center group">
+                                <i data-lucide="chevron-right" class="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform duration-300"></i>
+                                About Us
+                            </a></li>
+                            <li><a href="#brands" class="text-gray-300 hover:text-primary-400 transition-colors duration-300 flex items-center group">
+                                <i data-lucide="chevron-right" class="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform duration-300"></i>
+                                Brands
+                            </a></li>
+                            <li><a href=".//index.html" class="text-gray-300 hover:text-primary-400 transition-colors duration-300 flex items-center group">
+                                <i data-lucide="chevron-right" class="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform duration-300"></i>
+                                Book Celebrity
+                            </a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Newsletter -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-6">Newsletter</h3>
+                        <p class="text-gray-300 mb-4">Subscribe to get the latest celebrity news and exclusive offers.</p>
+                        <form class="space-y-3" action="#" method="GET">
+                            <div class="relative">
+                                <input
+                                    type="email"
+                                    placeholder="Your email address"
+                                    class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-colors duration-300"
+                                    required
+                                >
+                            </div>
+                            <button
+                                type="submit"
+                                class="w-full px-4 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-all duration-300 hover:scale-105 flex items-center justify-center"
+                            >
+                                <i data-lucide="mail" class="w-4 h-4 mr-2"></i>
+                                Subscribe
+                            </button>
+                        </form>
+
+                        <!-- Social Links -->
+                        <div class="flex space-x-4 mt-6">
+                            <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-gray-300 hover:bg-primary-600 hover:text-white transition-all duration-300 hover:scale-110">
+                                <i data-lucide="thumbs-up" class="w-5 h-5"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-gray-300 hover:bg-primary-600 hover:text-white transition-all duration-300 hover:scale-110">
+                                <i data-lucide="at-sign" class="w-5 h-5"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-gray-300 hover:bg-primary-600 hover:text-white transition-all duration-300 hover:scale-110">
+                                <i data-lucide="camera" class="w-5 h-5"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-gray-300 hover:bg-primary-600 hover:text-white transition-all duration-300 hover:scale-110">
+                                <i data-lucide="play" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="border-t border-gray-800 py-6">
+                <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                    <p class="text-gray-300 text-center md:text-left">
+                        © 2024 <span class="text-primary-400 font-semibold">Remedy Celebify</span>. All rights reserved.
+                    </p>
+                    <div class="flex space-x-6 text-sm">
+                        <a href="#" class="text-gray-300 hover:text-primary-400 transition-colors duration-300">Terms & Conditions</a>
+                        <a href="#" class="text-gray-300 hover:text-primary-400 transition-colors duration-300">Privacy Policy</a>
+                        <a href="#" class="text-gray-300 hover:text-primary-400 transition-colors duration-300">Legal</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+<script>
+/* Static dashboard: demo data only. No network calls, no real account data. */
+function dashboard() {
+  return {
+    filter: 'all',
+    profile: { name: '', email: '', since: '', plan: '' },
+    bookings: [],
+    saved: [],
+    get initials() {
+      return (this.profile.name || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    },
+    get fanCards() {
+      return this.bookings.filter(b => b.type === 'Fan card').length;
+    },
+    get stats() {
+      const upcoming = this.bookings.filter(b => b.status === 'confirmed').length;
+      const spent = this.bookings.reduce((n, b) => n + (Number(String(b.total).replace(/[^0-9]/g, '')) || 0), 0);
+      return [
+        { label: 'Upcoming', value: upcoming, note: 'confirmed bookings', icon: 'calendar-check', tone: 'bg-primary-500/10 text-primary-600' },
+        { label: 'Total bookings', value: this.bookings.length, note: 'all time', icon: 'ticket', tone: 'bg-accent-500/10 text-accent-600' },
+        { label: 'Spent', value: '$' + spent.toLocaleString(), note: 'across all bookings', icon: 'wallet', tone: 'bg-emerald-500/10 text-emerald-600' },
+        { label: 'Fan cards', value: this.fanCards, note: 'active', icon: 'id-card', tone: 'bg-violet-500/10 text-violet-600' }
+      ];
+    },
+    visibleBookings() {
+      if (this.filter === 'upcoming') return this.bookings.filter(b => b.status === 'confirmed');
+      if (this.filter === 'completed') return this.bookings.filter(b => b.status === 'completed');
+      return this.bookings;
+    },
+    badgeFor(status) {
+      return status === 'confirmed'
+        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+        : status === 'pending'
+          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+          : 'bg-gray-500/15 text-gray-700 dark:text-gray-300';
+    },
+    signOut() {
+      this.profile = { name: '', email: '', since: '', plan: '' };
+      this.bookings = []; this.saved = [];
+      try { sessionStorage.removeItem('celebify-demo'); } catch (e) {}
+    },
+    icons() {
+      this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
+    },
+    boot() {
+      const roster = ROSTER;
+      let demo = false;
+      try { demo = new URLSearchParams(location.search).has('demo') || sessionStorage.getItem('celebify-demo') === '1'; } catch (e) {}
+      if (!demo) return;
+      try { sessionStorage.setItem('celebify-demo', '1'); } catch (e) {}
+      this.profile = { name: 'Freddy Okonkwo', email: 'freddy@example.com', since: 'Mar 2025', plan: 'Gold' };
+      const pick = n => roster[n % roster.length];
+      const mk = (i, type, status, date, total) => {
+        const c = pick(i);
+        return { ref: 'CEB-' + (4820 + i * 7), celeb: c.name, img: c.img, type: type, status: status, date: date, total: total,
+          link: '../book_celebrity_now/' + c.id + '/' + (type === 'Fan card' ? 'fan_card' : type === 'Donation' ? 'donation' : 'booking') + '/index.html' };
+      };
+      this.bookings = [
+        mk(0, 'Meet & greet', 'confirmed', '14 Feb 2026', '$1,200'),
+        mk(5, 'Video message', 'confirmed', '2 Mar 2026', '$350'),
+        mk(9, 'Fan card', 'pending', '18 Mar 2026', '$89'),
+        mk(14, 'VIP experience', 'completed', '9 Dec 2025', '$2,400'),
+        mk(21, 'Donation', 'completed', '27 Nov 2025', '$150')
+      ];
+      this.saved = [pick(2), pick(7), pick(16), pick(25)];
+      document.addEventListener('componentinit', () => this.icons());
+      setTimeout(() => this.icons(), 60);
+      setTimeout(() => this.icons(), 400);
+      this.icons();
+    }
+  };
+}
+const ROSTER = [{"id":9,"name":"Leonardo DiCaprio","role":"Actor, Producer, Environmental Activist","img":"../storage/app/public/uploads/1JmGE87I48qlpQmFCD8jT79OwJk2a9yiTdQDKT30.jpg"},{"id":10,"name":"Taylor Swift","role":"Singer, Songwriter, Actress","img":"../storage/app/public/uploads/KJ2BpKW2VjlPyf88r9eqjF9YbCmGjrKJVAzkBiV0.jpg"},{"id":11,"name":"Dwayne Johnson","role":"Actor, Producer, Former WWE Wrestler","img":"../storage/app/public/uploads/H98GPpfg5IyvV2KNdXBQRHMPA6nJz9oBSqadRpaw.jpg"},{"id":12,"name":"Ariana Grande","role":"Singer, Songwriter, Actress","img":"../storage/app/public/uploads/cXtm2p0NDQEtRYEWwOWYzjbtxw02oC3ojAc0rb13.jpg"},{"id":13,"name":"Robert Downey Jr.","role":"Actor, Producer","img":"../storage/app/public/uploads/GUuT1UlaeUcIta28RCkAN8ehI6bIsYc3JP8hKt1R.jpg"},{"id":14,"name":"Beyoncé","role":"Singer, Songwriter, Actress, Entrepreneur","img":"../storage/app/public/uploads/gF2lMhK9oBzL3ncbbVI4O3vRkDVeXnVK74sTlWLM.jpg"},{"id":15,"name":"Chris Hemsworth","role":"Actor","img":"../storage/app/public/uploads/1sg3uligKfeuhxgOqkw1HvMs6WARCoGAraFmQrtm.jpg"},{"id":16,"name":"Jennifer Lawrence","role":"Actress","img":"../storage/app/public/uploads/JrXqVw0lUHlIpY7ZDPuoCxDd00UjCBiuvAGI1oVY.jpg"},{"id":17,"name":"Will Smith","role":"Actor, Producer, Rapper","img":"../storage/app/public/uploads/JfLt0Q8yxjmNmVF0zO8SLzLppe8U11kDgd0xkAIG.jpg"},{"id":18,"name":"Emma Watson","role":"Actress, Activist","img":"../storage/app/public/uploads/EZj2ZMESiDOffGbZCvjO7A4JMF5ESd7uL69qgfwj.jpg"},{"id":19,"name":"Tom Cruise","role":"Actor, Producer","img":"../storage/app/public/uploads/4dvszEZSK08qnTiHGacE1k6Jf16qngugD2j37VUg.jpg"},{"id":20,"name":"Scarlett Johansson","role":"Actress, Singer","img":"../storage/app/public/uploads/ekyH6ijVrX4uWwcmPzTfi2gtcAchZrWXFhhZNVqg.jpg"},{"id":21,"name":"Ryan Reynolds","role":"Actor, Producer, Entrepreneur","img":"../storage/app/public/uploads/rwEXxhq7DLMqUHh7gJUBLsSwsZFAzjmTor46zz1Y.jpg"},{"id":22,"name":"Margot Robbie","role":"Actress, Producer","img":"../storage/app/public/uploads/sbenUjShiEH1Cf20lZjNTuxBkhNr39WOqQLxRqMg.jpg"},{"id":23,"name":"Chris Evans","role":"Actor","img":"../storage/app/public/uploads/loysx04wFMeNO8xfrEo6PYFZITfnH2Z8u1kHHgi4.jpg"},{"id":24,"name":"Gal Gadot","role":"Actress, Model","img":"../storage/app/public/uploads/IleRRpDdYWZHk4sS7VuhIePxXvGg8TPtIXke48nT.jpg"},{"id":25,"name":"Brad Pitt","role":"Actor, Producer","img":"../storage/app/public/uploads/ar5RvZgGXVJ6Zw2cvAgjbAH404rcMNqFtVcgxMZy.jpg"},{"id":26,"name":"Angelina Jolie","role":"Actress, Filmmaker, Humanitarian","img":"../storage/app/public/uploads/FXxq6Ad6XV8BKkfFypndWNaXmVfvADDueI9HgmrX.jpg"},{"id":27,"name":"Johnny Depp","role":"Actor, Producer, Musician","img":"../storage/app/public/uploads/kbdovwtHlSutcpHB3sw4hbdHvZXfXRb3FBmEY8k7.jpg"},{"id":28,"name":"Ryan Gosling","role":"Actor, Musician","img":"../storage/app/public/uploads/dUUqFBPBRbXjxCXauHIn9cPG5eKH490J54KWMDpz.jpg"},{"id":29,"name":"Emma Stone","role":"Actress","img":"../storage/app/public/uploads/s5kysGwGCFOUVBq1KrU2nZBGva9mtpyD7cv7VF46.jpg"},{"id":30,"name":"Chris Pratt","role":"Actor","img":"../storage/app/public/uploads/0ACdk6IFSjuENp0YdSipOSInZOUilBXHVr6VVZWt.jpg"},{"id":31,"name":"Zendaya","role":"Actress, Singer","img":"../storage/app/public/uploads/BZDB2ysRXlYX2q2ULwovX5jgBhu8iOVMDvTZRVNc.jpg"},{"id":32,"name":"Tom Holland","role":"Actor","img":"../storage/app/public/uploads/U9VWL8nwVDbRJcCGQlO7wQLd1qxbATkq439xcqZv.jpg"},{"id":33,"name":"Natalie Portman","role":"Actress, Director","img":"../storage/app/public/uploads/qIHpdjBwgVKEFD6Llp8dt6f3CKpfnCfI7HGBoFlu.jpg"},{"id":34,"name":"Mark Wahlberg","role":"Actor, Producer, Former Rapper","img":"../storage/app/public/uploads/QdjGY3uto62jcvzKwJgPtW3DU9HixshXFr29qpMS.jpg"},{"id":35,"name":"Anne Hathaway","role":"Actress, Singer","img":"../storage/app/public/uploads/rL73dLf9hbT1tjxzfOgUAgbvyKRueHmoueGKy5dz.jpg"},{"id":36,"name":"Hugh Jackman","role":"Actor, Singer, Producer","img":"../storage/app/public/uploads/3ohpU26686pPQktKIIzUm3WZlQ4kBPqh1cpOoRpH.jpg"},{"id":37,"name":"Sandra Bullock","role":"Actress, Producer","img":"../storage/app/public/uploads/tyPtkqeqU6pB5nDlBUlNjMnVcdLz0453RE6wQN6f.jpg"},{"id":38,"name":"Kevin Hart","role":"Comedian, Actor, Producer","img":"../storage/app/public/uploads/qf2ogufJauW24hhu4t75FqpS55h9EEeP683AzvqF.jpg"}];
+</script>
+</body>
+</html>
