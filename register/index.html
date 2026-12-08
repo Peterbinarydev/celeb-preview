@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth" :class="{ 'dark': darkMode }" x-data="{ darkMode: localStorage.getItem('darkMode') === 'true' || false }" x-init="$watch('darkMode', val => localStorage.setItem('darkMode', val))">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remedy Celebify - Book Your Favorite Celebrity</title>
+    <meta name="description" content="Remedy Celebify, Book your favorite celebrity, make reservations, get tickets and lots more">
+    <meta name="keywords" content="Remedy Celebify, Book your favorite celebrity, make reservations, get tickets and lots more">
+
+    <!-- Favicons -->
+    <link href="../storage/app/public/photos/Q0o1QoJcdwV3AhXdNDhuU2jQK9YqkJogEEwqXKf3.jpg" rel="icon">
+    <link href="../storage/app/public/photos/Q0o1QoJcdwV3AhXdNDhuU2jQK9YqkJogEEwqXKf3.jpg" rel="apple-touch-icon">
+
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'display': ['Poppins', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'scale-in': 'scaleIn 0.4s ease-out',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Google Translate -->
+    <div class="gtranslate_wrapper"></div>
+    <script>
+        window.gtranslateSettings = {
+            "default_language": "en",
+            "detect_browser_language": true,
+            "languages": ["en", "fr", "de", "it", "es", "el", "ja", "ko", "ro", "pt", "id", "tr"],
+            "wrapper_selector": ".gtranslate_wrapper",
+            "switcher_horizontal_position": "right",
+            "switcher_vertical_position": "top"
+        }
+    </script>
+    <script src="https://cdn.gtranslate.net/widgets/latest/float.html" defer></script>
+
+    <!-- Custom Styles -->
+    <style>
+        [x-cloak] { display: none !important; }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #0ea5e9 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, #0c4a6e 0%, #075985 50%, #0369a1 100%);
+        }
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+
+<body class="font-sans text-gray-900 antialiased" x-data="{
+    mobileMenuOpen: false,
+    scrolled: false,
+    init() {
+        window.addEventListener('scroll', () => {
+            this.scrolled = window.scrollY > 50;
+        });
+    }
+}" x-init="init()">
+
+    <!-- Loading Spinner -->
+    <div id="loader" class="fixed inset-0 z-50 flex items-center justify-center bg-white" x-data="{ loading: true }" x-show="loading" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" x-init="setTimeout(() => loading = false, 1000)">
+        <div class="relative">
+            <div class="w-16 h-16 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <i data-lucide="star" class="w-6 h-6 text-primary-600"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button
+        x-show="scrolled"
+        @click="window.scrollTo({top: 0, behavior: 'smooth'})"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+        class="fixed bottom-6 right-6 z-40 p-3 bg-primary-600 text-white rounded-full shadow-lg hover:bg-primary-700 transition-all duration-300 hover:scale-110"
+        aria-label="Back to top"
+    >
+        <i data-lucide="chevron-up" class="w-5 h-5"></i>
+    </button>
+
+    <!-- Header -->
+    <header
+        class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 mb-4"
+        :class="scrolled ? 'bg-white dark:bg-gray-900 shadow-lg' : 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-sm'"
+    >
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 lg:h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="../home.html" class="flex items-center space-x-2">
+                        <img src="../storage/app/public/photos/pQQVWg6cX7HOg5hdr3VO3NiJD5dHDNeDJAK0tka4.jpg" alt="Remedy Celebify" class="h-8 lg:h-10 w-auto">
+                        <!-- <span class="text-xl lg:text-2xl font-display font-bold text-gray-900 hidden sm:block">Remedy Celebify</span> -->
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden lg:flex items-center space-x-8">
+                    <a href="../home.html" class="text-gray-800 hover:text-primary-600 transition-colors duration-300 font-medium">Home</a>
+                    <a href="#about" class="text-gray-800 hover:text-primary-600 transition-colors duration-300 font-medium">About</a>
+
+                    <!-- Services Dropdown -->
+                    <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                        <button class="text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300 font-medium flex items-center">
+                            Services
+                            <i data-lucide="chevron-down" class="w-4 h-4 ml-1 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                        </button>
+                        <div
+                            x-show="open"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 scale-95"
+                            x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-95"
+                            class="absolute top-full left-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-100 dark:border-gray-700 py-2"
+                            x-cloak
+                        >
+                            <a href="../book_celebrity" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                <i data-lucide="credit-card" class="w-4 h-4 mr-3 text-primary-600"></i>
+                                Apply for VIP Fan Card
+                            </a>
+                            <a href="../book_celebrity" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                <i data-lucide="heart" class="w-4 h-4 mr-3 text-primary-600"></i>
+                                Make Donations
+                            </a>
+                            <a href="../book_celebrity" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                <i data-lucide="calendar" class="w-4 h-4 mr-3 text-primary-600"></i>
+                                Reservations
+                            </a>
+                            <a href="../book_celebrity" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                                <i data-lucide="users" class="w-4 h-4 mr-3 text-primary-600"></i>
+                                Meet & Greet
+                            </a>
+                        </div>
+                    </div>
+
+                    <a href="#brands" class="text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300 font-medium">Brands</a>
+                    <a href="../contact" class="text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300 font-medium">Contact</a>
+                </div>
+
+                <!-- CTA Button, Auth Links & Mobile Menu Toggle -->
+                <div class="flex items-center space-x-4">
+                                            <a href="../login" class="text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300 font-medium">Login</a>
+                        <a href="../register" class="text-gray-800 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300 font-medium">Register</a>
+                    
+                    <!-- Dark Mode Toggle -->
+                    <button @click="darkMode = !darkMode" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-300">
+                        <i data-lucide="sun" class="w-5 h-5" x-show="darkMode"></i>
+                        <i data-lucide="moon" class="w-5 h-5" x-show="!darkMode"></i>
+                    </button>
+
+                    <a href="../book_celebrity" class="hidden sm:inline-flex items-center px-6 py-2 bg-accent-500 text-white rounded-full font-medium hover:bg-accent-600 transition-all duration-300 hover:scale-105 shadow-lg">
+                        <i data-lucide="star" class="w-4 h-4 mr-2"></i>
+                        Book Now
+                    </a>
+
+                    <!-- Mobile Menu Button -->
+                    <button
+                        @click="mobileMenuOpen = !mobileMenuOpen"
+                        class="lg:hidden p-2 text-gray-800 hover:text-accent-500 transition-colors duration-300"
+                        aria-label="Toggle mobile menu"
+                    >
+                        <i data-lucide="menu" class="w-6 h-6" x-show="!mobileMenuOpen"></i>
+                        <i data-lucide="x" class="w-6 h-6" x-show="mobileMenuOpen" x-cloak></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div
+                x-show="mobileMenuOpen"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 -translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 -translate-y-2"
+                class="lg:hidden bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-100 dark:border-gray-700 mt-4 overflow-hidden"
+                x-cloak
+            >
+                <div class="px-4 py-6 space-y-4">
+                    <a href="../home.html" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300">Home</a>
+                    <a href="#about" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300">About</a>
+                    <div class="space-y-2">
+                        <div class="text-gray-900 dark:text-gray-100 font-medium">Services</div>
+                        <div class="pl-4 space-y-2">
+                            <a href="../book_celebrity" class="block text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300">Apply for VIP Fan Card</a>
+                            <a href="../book_celebrity" class="block text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300">Make Donations</a>
+                            <a href="../book_celebrity" class="block text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300">Reservations</a>
+                            <a href="../book_celebrity" class="block text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-300">Meet & Greet</a>
+                        </div>
+                    </div>
+                    <a href="#brands" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300">Brands</a>
+                    <a href="../contact" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300">Contact</a>
+
+                                            <a href="../login" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300 mt-2">Login</a>
+                        <a href="../register" class="block text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400 font-medium transition-colors duration-300 mt-1">Register</a>
+                    
+                    <!-- Dark Mode Toggle for Mobile -->
+                    <button @click="darkMode = !darkMode" class="flex items-center gap-2 mt-4 p-3 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-300">
+                        <i data-lucide="sun" class="w-5 h-5" x-show="darkMode"></i>
+                        <i data-lucide="moon" class="w-5 h-5" x-show="!darkMode"></i>
+                        <span x-text="darkMode ? 'Light Mode' : 'Dark Mode'"></span>
+                    </button>
+
+                    <a href="../book_celebrity" class="inline-flex items-center px-6 py-3 bg-accent-500 text-white rounded-full font-medium hover:bg-accent-600 transition-all duration-300 mt-4">
+                        <i data-lucide="star" class="w-4 h-4 mr-2"></i>
+                        Book Now
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-slate-900 py-8 px-4" 
+     x-data="{ 
+        currentStep: 1, 
+        totalSteps: 3,
+        formData: {
+            username: '',
+            name: '',
+            email: '',
+            phone: '',
+            country: '',
+            password: '',
+            password_confirmation: '',
+            interests: [],
+            vip_access: false,
+            marketing_consent: false
+        },
+        showPassword: false,
+        showConfirmPassword: false,
+        isSubmitting: false,
+        nextStep() {
+            if (this.currentStep < this.totalSteps) {
+                this.currentStep++
+            }
+        },
+        prevStep() {
+            if (this.currentStep > 1) {
+                this.currentStep--
+            }
+        },
+        toggleInterest(interest) {
+            const index = this.formData.interests.indexOf(interest)
+            if (index > -1) {
+                this.formData.interests.splice(index, 1)
+            } else {
+                this.formData.interests.push(interest)
+            }
+        }
+     }"
+     x-init="console.log('Celebrity Registration initialized')">
+
+    <!-- Header Section -->
+    <div class="max-w-2xl mx-auto text-center mb-8">
+        <div class="mb-6">
+            <img src="../storage/app/public/photos/pQQVWg6cX7HOg5hdr3VO3NiJD5dHDNeDJAK0tka4.jpg" 
+                 alt="Remedy Celebify" 
+                 class="h-16 w-16 mx-auto rounded-full shadow-lg">
+        </div>
+        
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+            Join Our Celebrity Network
+        </h1>
+        <p class="text-gray-600 dark:text-gray-300 text-lg max-w-lg mx-auto">
+            Connect with your favorite celebrities and unlock exclusive experiences
+        </p>
+    </div>
+
+    <!-- Progress Steps -->
+    <div class="max-w-2xl mx-auto mb-12">
+        <div class="flex items-center justify-center">
+            <template x-for="step in totalSteps" :key="step">
+                <div class="flex items-center">
+                    <!-- Step Circle -->
+                    <div class="relative">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center font-semibold transition-all duration-300"
+                             :class="step <= currentStep ? 'bg-blue-600 text-white shadow-lg' : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'">
+                            <i x-show="step < currentStep" data-lucide="check" class="w-5 h-5"></i>
+                            <span x-show="step >= currentStep" x-text="step"></span>
+                        </div>
+                        <!-- Step Label -->
+                        <div class="absolute top-14 left-1/2 transform -translate-x-1/2 text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap font-medium">
+                            <span x-show="step === 1">Personal Info</span>
+                            <span x-show="step === 2">Security</span>
+                            <span x-show="step === 3">Preferences</span>
+                        </div>
+                    </div>
+                    <!-- Connector Line -->
+                    <div x-show="step < totalSteps" class="w-16 h-1 mx-4 rounded-full transition-colors duration-300"
+                         :class="step < currentStep ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'"></div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Main Registration Form -->
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+            
+            <!-- Status Messages -->
+            
+            
+            <form action="../register" method="POST" @submit="isSubmitting = true" class="p-8">
+                <input type="hidden" name="_token" value="gbHxzXXJt9ik9IjM85FLMemXOnT9pQkTSA3hR8dJ">                
+                <!-- Step 1: Personal Information -->
+                <div x-show="currentStep === 1" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-4" x-transition:enter-end="opacity-100 translate-x-0">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <i data-lucide="user-circle" class="w-6 h-6 mr-3 text-blue-600"></i>
+                        Personal Information
+                    </h2>
+                    
+                    <div class="space-y-6">
+                        <!-- Username & Full Name Row -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="username" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                    Username *
+                                </label>
+                                <div class="relative">
+                                    <i data-lucide="at-sign" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                    <input type="text" 
+                                           id="username" 
+                                           name="username" 
+                                           value="" 
+                                           x-model="formData.username"
+                                           required
+                                           class="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" 
+                                           placeholder="Your unique username">
+                                </div>
+                                                            </div>
+
+                            <div>
+                                <label for="name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                    Full Name *
+                                </label>
+                                <div class="relative">
+                                    <i data-lucide="user" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                    <input type="text" 
+                                           id="name" 
+                                           name="name" 
+                                           value="" 
+                                           x-model="formData.name"
+                                           required
+                                           class="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" 
+                                           placeholder="Your full name">
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Email & Phone Row -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                    Email Address *
+                                </label>
+                                <div class="relative">
+                                    <i data-lucide="mail" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                    <input type="email" 
+                                           id="email" 
+                                           name="email" 
+                                           value="" 
+                                           x-model="formData.email"
+                                           required
+                                           class="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" 
+                                           placeholder="your@email.com">
+                                </div>
+                                                            </div>
+
+                            <div>
+                                <label for="phone" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                    Phone Number *
+                                </label>
+                                <div class="relative">
+                                    <i data-lucide="phone" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                    <input type="tel" 
+                                           id="phone" 
+                                           name="phone" 
+                                           value="" 
+                                           x-model="formData.phone"
+                                           required
+                                           class="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" 
+                                           placeholder="+1 (555) 000-0000">
+                                </div>
+                                                            </div>
+                        </div>
+
+                        <!-- Country -->
+                        <div>
+                            <label for="country" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                Country *
+                            </label>
+                            <div class="relative">
+                                <i data-lucide="globe" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                <select id="country" 
+                                        name="country" 
+                                        x-model="formData.country"
+                                        required
+                                        class="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200">
+                                    <option value="">Select your country</option>
+                                    <option value="Afganistan">Afghanistan</option>
+<option value="Albania">Albania</option>
+<option value="Algeria">Algeria</option>
+<option value="American Samoa">American Samoa</option>
+<option value="Andorra">Andorra</option>
+<option value="Angola">Angola</option>
+<option value="Anguilla">Anguilla</option>
+<option value="Antigua &amp; Barbuda">Antigua &amp; Barbuda</option>
+<option value="Argentina">Argentina</option>
+<option value="Armenia">Armenia</option>
+<option value="Aruba">Aruba</option>
+<option value="Australia">Australia</option>
+<option value="Austria">Austria</option>
+<option value="Azerbaijan">Azerbaijan</option>
+<option value="Bahamas">Bahamas</option>
+<option value="Bahrain">Bahrain</option>
+<option value="Bangladesh">Bangladesh</option>
+<option value="Barbados">Barbados</option>
+<option value="Belarus">Belarus</option>
+<option value="Belgium">Belgium</option>
+<option value="Belize">Belize</option>
+<option value="Benin">Benin</option>
+<option value="Bermuda">Bermuda</option>
+<option value="Bhutan">Bhutan</option>
+<option value="Bolivia">Bolivia</option>
+<option value="Bonaire">Bonaire</option>
+<option value="Bosnia &amp; Herzegovina">Bosnia &amp; Herzegovina</option>
+<option value="Botswana">Botswana</option>
+<option value="Brazil">Brazil</option>
+<option value="British Indian Ocean Ter">British Indian Ocean Ter</option>
+<option value="Brunei">Brunei</option>
+<option value="Bulgaria">Bulgaria</option>
+<option value="Burkina Faso">Burkina Faso</option>
+<option value="Burundi">Burundi</option>
+<option value="Cambodia">Cambodia</option>
+<option value="Cameroon">Cameroon</option>
+<option value="Canada">Canada</option>
+<option value="Canary Islands">Canary Islands</option>
+<option value="Cape Verde">Cape Verde</option>
+<option value="Cayman Islands">Cayman Islands</option>
+<option value="Central African Republic">Central African Republic</option>
+<option value="Chad">Chad</option>
+<option value="Channel Islands">Channel Islands</option>
+<option value="Chile">Chile</option>
+<option value="China">China</option>
+<option value="Christmas Island">Christmas Island</option>
+<option value="Cocos Island">Cocos Island</option>
+<option value="Colombia">Colombia</option>
+<option value="Comoros">Comoros</option>
+<option value="Congo">Congo</option>
+<option value="Cook Islands">Cook Islands</option>
+<option value="Costa Rica">Costa Rica</option>
+<option value="Cote DIvoire">Cote D'Ivoire</option>
+<option value="Croatia">Croatia</option>
+<option value="Cuba">Cuba</option>
+<option value="Curaco">Curacao</option>
+<option value="Cyprus">Cyprus</option>
+<option value="Czech Republic">Czech Republic</option>
+<option value="Denmark">Denmark</option>
+<option value="Djibouti">Djibouti</option>
+<option value="Dominica">Dominica</option>
+<option value="Dominican Republic">Dominican Republic</option>
+<option value="East Timor">East Timor</option>
+<option value="Ecuador">Ecuador</option>
+<option value="Egypt">Egypt</option>
+<option value="El Salvador">El Salvador</option>
+<option value="Equatorial Guinea">Equatorial Guinea</option>
+<option value="Eritrea">Eritrea</option>
+<option value="Estonia">Estonia</option>
+<option value="Ethiopia">Ethiopia</option>
+<option value="Falkland Islands">Falkland Islands</option>
+<option value="Faroe Islands">Faroe Islands</option>
+<option value="Fiji">Fiji</option>
+<option value="Finland">Finland</option>
+<option value="France">France</option>
+<option value="French Guiana">French Guiana</option>
+<option value="French Polynesia">French Polynesia</option>
+<option value="French Southern Ter">French Southern Ter</option>
+<option value="Gabon">Gabon</option>
+<option value="Gambia">Gambia</option>
+<option value="Georgia">Georgia</option>
+<option value="Germany">Germany</option>
+<option value="Ghana">Ghana</option>
+<option value="Gibraltar">Gibraltar</option>
+<option value="Great Britain">Great Britain</option>
+<option value="Greece">Greece</option>
+<option value="Greenland">Greenland</option>
+<option value="Grenada">Grenada</option>
+<option value="Guadeloupe">Guadeloupe</option>
+<option value="Guam">Guam</option>
+<option value="Guatemala">Guatemala</option>
+<option value="Guinea">Guinea</option>
+<option value="Guyana">Guyana</option>
+<option value="Haiti">Haiti</option>
+<option value="Hawaii">Hawaii</option>
+<option value="Honduras">Honduras</option>
+<option value="Hong Kong">Hong Kong</option>
+<option value="Hungary">Hungary</option>
+<option value="Iceland">Iceland</option>
+<option value="India">India</option>
+<option value="Indonesia">Indonesia</option>
+<option value="Iran">Iran</option>
+<option value="Iraq">Iraq</option>
+<option value="Ireland">Ireland</option>
+<option value="Isle of Man">Isle of Man</option>
+<option value="Israel">Israel</option>
+<option value="Italy">Italy</option>
+<option value="Jamaica">Jamaica</option>
+<option value="Japan">Japan</option>
+<option value="Jordan">Jordan</option>
+<option value="Kazakhstan">Kazakhstan</option>
+<option value="Kenya">Kenya</option>
+<option value="Kiribati">Kiribati</option>
+<option value="Korea North">Korea North</option>
+<option value="Korea Sout">Korea South</option>
+<option value="Kuwait">Kuwait</option>
+<option value="Kyrgyzstan">Kyrgyzstan</option>
+<option value="Laos">Laos</option>
+<option value="Latvia">Latvia</option>
+<option value="Lebanon">Lebanon</option>
+<option value="Lesotho">Lesotho</option>
+<option value="Liberia">Liberia</option>
+<option value="Libya">Libya</option>
+<option value="Liechtenstein">Liechtenstein</option>
+<option value="Lithuania">Lithuania</option>
+<option value="Luxembourg">Luxembourg</option>
+<option value="Macau">Macau</option>
+<option value="Macedonia">Macedonia</option>
+<option value="Madagascar">Madagascar</option>
+<option value="Malaysia">Malaysia</option>
+<option value="Malawi">Malawi</option>
+<option value="Maldives">Maldives</option>
+<option value="Mali">Mali</option>
+<option value="Malta">Malta</option>
+<option value="Marshall Islands">Marshall Islands</option>
+<option value="Martinique">Martinique</option>
+<option value="Mauritania">Mauritania</option>
+<option value="Mauritius">Mauritius</option>
+<option value="Mayotte">Mayotte</option>
+<option value="Mexico">Mexico</option>
+<option value="Midway Islands">Midway Islands</option>
+<option value="Moldova">Moldova</option>
+<option value="Monaco">Monaco</option>
+<option value="Mongolia">Mongolia</option>
+<option value="Montserrat">Montserrat</option>
+<option value="Morocco">Morocco</option>
+<option value="Mozambique">Mozambique</option>
+<option value="Myanmar">Myanmar</option>
+<option value="Nambia">Nambia</option>
+<option value="Nauru">Nauru</option>
+<option value="Nepal">Nepal</option>
+<option value="Netherland Antilles">Netherland Antilles</option>
+<option value="Netherlands">Netherlands (Holland, Europe)</option>
+<option value="Nevis">Nevis</option>
+<option value="New Caledonia">New Caledonia</option>
+<option value="New Zealand">New Zealand</option>
+<option value="Nicaragua">Nicaragua</option>
+<option value="Niger">Niger</option>
+<option value="Nigeria">Nigeria</option>
+<option value="Niue">Niue</option>
+<option value="Norfolk Island">Norfolk Island</option>
+<option value="Norway">Norway</option>
+<option value="Oman">Oman</option>
+<option value="Pakistan">Pakistan</option>
+<option value="Palau Island">Palau Island</option>
+<option value="Palestine">Palestine</option>
+<option value="Panama">Panama</option>
+<option value="Papua New Guinea">Papua New Guinea</option>
+<option value="Paraguay">Paraguay</option>
+<option value="Peru">Peru</option>
+<option value="Phillipines">Philippines</option>
+<option value="Pitcairn Island">Pitcairn Island</option>
+<option value="Poland">Poland</option>
+<option value="Portugal">Portugal</option>
+<option value="Puerto Rico">Puerto Rico</option>
+<option value="Qatar">Qatar</option>
+<option value="Republic of Montenegro">Republic of Montenegro</option>
+<option value="Republic of Serbia">Republic of Serbia</option>
+<option value="Reunion">Reunion</option>
+<option value="Romania">Romania</option>
+<option value="Russia">Russia</option>
+<option value="Rwanda">Rwanda</option>
+<option value="St Barthelemy">St Barthelemy</option>
+<option value="St Eustatius">St Eustatius</option>
+<option value="St Helena">St Helena</option>
+<option value="St Kitts-Nevis">St Kitts-Nevis</option>
+<option value="St Lucia">St Lucia</option>
+<option value="St Maarten">St Maarten</option>
+<option value="St Pierre &amp; Miquelon">St Pierre &amp; Miquelon</option>
+<option value="St Vincent &amp; Grenadines">St Vincent &amp; Grenadines</option>
+<option value="Saipan">Saipan</option>
+<option value="Samoa">Samoa</option>
+<option value="Samoa American">Samoa American</option>
+<option value="San Marino">San Marino</option>
+<option value="Sao Tome &amp; Principe">Sao Tome &amp; Principe</option>
+<option value="Saudi Arabia">Saudi Arabia</option>
+<option value="Senegal">Senegal</option>
+<option value="Serbia">Serbia</option>
+<option value="Seychelles">Seychelles</option>
+<option value="Sierra Leone">Sierra Leone</option>
+<option value="Singapore">Singapore</option>
+<option value="Slovakia">Slovakia</option>
+<option value="Slovenia">Slovenia</option>
+<option value="Solomon Islands">Solomon Islands</option>
+<option value="Somalia">Somalia</option>
+<option value="South Africa">South Africa</option>
+<option value="Spain">Spain</option>
+<option value="Sri Lanka">Sri Lanka</option>
+<option value="Sudan">Sudan</option>
+<option value="Suriname">Suriname</option>
+<option value="Swaziland">Swaziland</option>
+<option value="Sweden">Sweden</option>
+<option value="Switzerland">Switzerland</option>
+<option value="Syria">Syria</option>
+<option value="Tahiti">Tahiti</option>
+<option value="Taiwan">Taiwan</option>
+<option value="Tajikistan">Tajikistan</option>
+<option value="Tanzania">Tanzania</option>
+<option value="Thailand">Thailand</option>
+<option value="Togo">Togo</option>
+<option value="Tokelau">Tokelau</option>
+<option value="Tonga">Tonga</option>
+<option value="Trinidad &amp; Tobago">Trinidad &amp; Tobago</option>
+<option value="Tunisia">Tunisia</option>
+<option value="Turkey">Turkey</option>
+<option value="Turkmenistan">Turkmenistan</option>
+<option value="Turks &amp; Caicos Is">Turks &amp; Caicos Is</option>
+<option value="Tuvalu">Tuvalu</option>
+<option value="Uganda">Uganda</option>
+<option value="Ukraine">Ukraine</option>
+<option value="United Arab Erimates">United Arab Emirates</option>
+<option value="United Kingdom">United Kingdom</option>
+<option value="United States of America">United States of America</option>
+<option value="Uraguay">Uruguay</option>
+<option value="Uzbekistan">Uzbekistan</option>
+<option value="Vanuatu">Vanuatu</option>
+<option value="Vatican City State">Vatican City State</option>
+<option value="Venezuela">Venezuela</option>
+<option value="Vietnam">Vietnam</option>
+<option value="Virgin Islands (Brit)">Virgin Islands (Brit)</option>
+<option value="Virgin Islands (USA)">Virgin Islands (USA)</option>
+<option value="Wake Island">Wake Island</option>
+<option value="Wallis &amp; Futana Is">Wallis &amp; Futana Is</option>
+<option value="Yemen">Yemen</option>
+<option value="Zaire">Zaire</option>
+<option value="Zambia">Zambia</option>
+<option value="Zimbabwe">Zimbabwe</option>
+                                </select>
+                            </div>
+                                                    </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Security -->
+                <div x-show="currentStep === 2" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-4" x-transition:enter-end="opacity-100 translate-x-0">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <i data-lucide="shield-check" class="w-6 h-6 mr-3 text-blue-600"></i>
+                        Account Security
+                    </h2>
+                    
+                    <div class="space-y-6">
+                        <!-- Password Fields -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="password" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                    Password *
+                                </label>
+                                <div class="relative">
+                                    <i data-lucide="lock" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                    <input :type="showPassword ? 'text' : 'password'" 
+                                           id="password" 
+                                           name="password" 
+                                           x-model="formData.password"
+                                           required
+                                           class="w-full pl-12 pr-12 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" 
+                                           placeholder="Create strong password">
+                                    <button type="button" 
+                                            @click="showPassword = !showPassword" 
+                                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+                                        <i data-lucide="eye" x-show="!showPassword" class="w-5 h-5"></i>
+                                        <i data-lucide="eye-off" x-show="showPassword" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                                                            </div>
+
+                            <div>
+                                <label for="password_confirmation" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                    Confirm Password *
+                                </label>
+                                <div class="relative">
+                                    <i data-lucide="check-circle" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                    <input :type="showConfirmPassword ? 'text' : 'password'" 
+                                           id="password_confirmation" 
+                                           name="password_confirmation" 
+                                           x-model="formData.password_confirmation"
+                                           required
+                                           class="w-full pl-12 pr-12 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" 
+                                           placeholder="Confirm your password">
+                                    <button type="button" 
+                                            @click="showConfirmPassword = !showConfirmPassword" 
+                                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+                                        <i data-lucide="eye" x-show="!showConfirmPassword" class="w-5 h-5"></i>
+                                        <i data-lucide="eye-off" x-show="showConfirmPassword" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Captcha -->
+                        
+                        <!-- Terms & Conditions -->
+                                            </div>
+                </div>
+
+                <!-- Step 3: Preferences -->
+                <div x-show="currentStep === 3" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-4" x-transition:enter-end="opacity-100 translate-x-0">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                        <i data-lucide="heart" class="w-6 h-6 mr-3 text-blue-600"></i>
+                        Your Interests
+                    </h2>
+                    
+                    <div class="space-y-6">
+                        <!-- Celebrity Interests -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
+                                Which celebrities are you interested in? (Select all that apply)
+                            </label>
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                <template x-for="interest in ['Music', 'Movies', 'Sports', 'TV Shows', 'Comedy', 'Fashion', 'Gaming', 'Social Media', 'Books']">
+                                    <button type="button" 
+                                            @click="toggleInterest(interest)"
+                                            class="p-4 rounded-xl border-2 transition-all duration-200 text-sm font-medium"
+                                            :class="formData.interests.includes(interest) ? 'bg-blue-100 border-blue-500 text-blue-700 dark:bg-blue-900/30 dark:border-blue-400 dark:text-blue-300' : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600'">
+                                        <i data-lucide="star" class="w-4 h-4 mx-auto mb-2" :class="formData.interests.includes(interest) ? 'text-blue-600' : 'text-gray-400'"></i>
+                                        <div x-text="interest"></div>
+                                    </button>
+                                </template>
+                            </div>
+                            <input type="hidden" name="interests" :value="formData.interests.join(',')">
+                        </div>
+
+                        <!-- VIP Access -->
+                        <div class="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl p-6 border border-purple-200 dark:border-purple-800">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" 
+                                       name="vip_access" 
+                                       x-model="formData.vip_access"
+                                       class="w-5 h-5 text-purple-600 bg-white border-gray-300 rounded focus:ring-purple-500 mr-4">
+                                <div>
+                                    <div class="font-semibold text-gray-900 dark:text-white">🌟 VIP Access Interest</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-300">Get notified about exclusive celebrity events and early access to bookings</div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Marketing Consent -->
+                        <div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-6 border border-gray-200 dark:border-gray-600">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" 
+                                       name="marketing_consent" 
+                                       x-model="formData.marketing_consent"
+                                       class="w-5 h-5 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 mr-4">
+                                <div>
+                                    <div class="font-semibold text-gray-900 dark:text-white">📧 Marketing Communications</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-300">Receive updates about new celebrities, special offers, and platform news</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex justify-between items-center pt-8 mt-8 border-t border-gray-200 dark:border-gray-700">
+                    <!-- Back Button -->
+                    <button type="button" 
+                            x-show="currentStep > 1"
+                            @click="prevStep()"
+                            class="flex items-center px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200">
+                        <i data-lucide="chevron-left" class="w-4 h-4 mr-2"></i>
+                        Back
+                    </button>
+
+                    <!-- Next Button -->
+                    <button type="button" 
+                            x-show="currentStep < totalSteps"
+                            @click="nextStep()"
+                            class="flex items-center px-6 py-3 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-all duration-200 ml-auto">
+                        Next Step
+                        <i data-lucide="chevron-right" class="w-4 h-4 ml-2"></i>
+                    </button>
+
+                    <!-- Submit Button -->
+                    <button type="submit" 
+                            x-show="currentStep === totalSteps"
+                            :disabled="isSubmitting"
+                            class="flex items-center px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-200 ml-auto disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i data-lucide="user-plus" class="w-5 h-5 mr-2" x-show="!isSubmitting"></i>
+                        <div x-show="isSubmitting" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+                        <span x-text="isSubmitting ? 'Creating Account...' : 'Create Account'"></span>
+                    </button>
+                </div>
+
+                <!-- Social Login -->
+                            </form>
+        </div>
+
+        <!-- Login Link -->
+        <div class="text-center mt-8">
+            <p class="text-gray-600 dark:text-gray-300">
+                Already have an account? 
+                <a href="../login" class="text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium">
+                    Sign in here
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white relative overflow-hidden">
+        <!-- Decorative Background -->
+        <div class="absolute inset-0 opacity-5">
+            <div class="absolute top-10 left-10 w-32 h-32 bg-primary-500 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-10 right-10 w-40 h-40 bg-accent-500 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="py-16">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Company Info -->
+                    <div class="lg:col-span-2">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <img src="../storage/app/public/photos/pQQVWg6cX7HOg5hdr3VO3NiJD5dHDNeDJAK0tka4.jpg" alt="Remedy Celebify" class="h-10 w-auto">
+                            <span class="text-2xl font-display font-bold">Remedy Celebify</span>
+                        </div>
+                        <p class="text-gray-300 mb-6 leading-relaxed">Connect with your favorite celebrities. Book meet & greets, get VIP access, and create unforgettable memories with the stars you love.</p>
+
+                        <!-- Contact Info -->
+                        <div class="space-y-3" id="contact">
+                            <div class="flex items-center space-x-3 text-gray-300">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-primary-500 flex-shrink-0"></i>
+                                <span>30 Commercial Road, Fratton, Australia</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-gray-300">
+                                <i data-lucide="phone" class="w-5 h-5 text-primary-500 flex-shrink-0"></i>
+                                <span>+1 (555) 000-0000</span>
+                            </div>
+                            <div class="flex items-center space-x-3 text-gray-300">
+                                <i data-lucide="mail" class="w-5 h-5 text-primary-500 flex-shrink-0"></i>
+                                <span>support@remedycodes.store</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Links -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-6">Quick Links</h3>
+                        <ul class="space-y-3">
+                            <li><a href="../home.html" class="text-gray-300 hover:text-primary-400 transition-colors duration-300 flex items-center group">
+                                <i data-lucide="chevron-right" class="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform duration-300"></i>
+                                Home
+                            </a></li>
+                            <li><a href="#about" class="text-gray-300 hover:text-primary-400 transition-colors duration-300 flex items-center group">
+                                <i data-lucide="chevron-right" class="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform duration-300"></i>
+                                About Us
+                            </a></li>
+                            <li><a href="#brands" class="text-gray-300 hover:text-primary-400 transition-colors duration-300 flex items-center group">
+                                <i data-lucide="chevron-right" class="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform duration-300"></i>
+                                Brands
+                            </a></li>
+                            <li><a href="../book_celebrity" class="text-gray-300 hover:text-primary-400 transition-colors duration-300 flex items-center group">
+                                <i data-lucide="chevron-right" class="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform duration-300"></i>
+                                Book Celebrity
+                            </a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Newsletter -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-6">Newsletter</h3>
+                        <p class="text-gray-300 mb-4">Subscribe to get the latest celebrity news and exclusive offers.</p>
+                        <form class="space-y-3" action="#" method="GET">
+                            <div class="relative">
+                                <input
+                                    type="email"
+                                    placeholder="Your email address"
+                                    class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-colors duration-300"
+                                    required
+                                >
+                            </div>
+                            <button
+                                type="submit"
+                                class="w-full px-4 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-all duration-300 hover:scale-105 flex items-center justify-center"
+                            >
+                                <i data-lucide="mail" class="w-4 h-4 mr-2"></i>
+                                Subscribe
+                            </button>
+                        </form>
+
+                        <!-- Social Links -->
+                        <div class="flex space-x-4 mt-6">
+                            <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-gray-300 hover:bg-primary-600 hover:text-white transition-all duration-300 hover:scale-110">
+                                <i data-lucide="facebook" class="w-5 h-5"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-gray-300 hover:bg-primary-600 hover:text-white transition-all duration-300 hover:scale-110">
+                                <i data-lucide="twitter" class="w-5 h-5"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-gray-300 hover:bg-primary-600 hover:text-white transition-all duration-300 hover:scale-110">
+                                <i data-lucide="instagram" class="w-5 h-5"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center text-gray-300 hover:bg-primary-600 hover:text-white transition-all duration-300 hover:scale-110">
+                                <i data-lucide="youtube" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="border-t border-gray-800 py-6">
+                <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                    <p class="text-gray-300 text-center md:text-left">
+                        © 2024 <span class="text-primary-400 font-semibold">Remedy Celebify</span>. All rights reserved.
+                    </p>
+                    <div class="flex space-x-6 text-sm">
+                        <a href="#" class="text-gray-300 hover:text-primary-400 transition-colors duration-300">Terms & Conditions</a>
+                        <a href="#" class="text-gray-300 hover:text-primary-400 transition-colors duration-300">Privacy Policy</a>
+                        <a href="#" class="text-gray-300 hover:text-primary-400 transition-colors duration-300">Legal</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+
+</html>
