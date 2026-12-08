@@ -1,0 +1,6 @@
+/* Remedy Celebify brand mark — swaps artwork with the site's .dark class */
+.brand-logo{display:block;width:auto}
+.brand-logo__light{display:block}
+.brand-logo__dark{display:none}
+.dark .brand-logo__light{display:none}
+.dark .brand-logo__dark{display:block}
