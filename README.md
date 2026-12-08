@@ -16,7 +16,8 @@ Opening `home.html` by double-click works too; the folder links need the server.
 
 - 51 pages: home, catalog, login, register, contact, forgot-password,
   32 booking/donation/fan-card pages (ids 9-20), 8 membership cards.
-- `storage/app/public/` — logos and portrait art.
+- `assets/brand/` — the Remedy Celebify logo set (see below).
+- `storage/app/public/uploads/` — portrait art.
 - `temp/assets/img/home-2/` — theme imagery.
 
 ## New portraits (8 featured stars)
@@ -36,6 +37,31 @@ Sourced from Wikimedia Commons (free licences), cropped to 640x684 and re-encode
 
 Category tiles and the hero background now use real red-carpet / event shots (also Commons).
 
+## Brand
+
+The original Rich Boy Tech banner has been removed everywhere and replaced with a new mark.
+
+| File | Use |
+|---|---|
+| `logo.svg` | Header in light mode, light backgrounds (navy wordmark, deep amber) |
+| `logo-dark.svg` | Header in dark mode + footer + auth pages (white wordmark, gold) |
+| `favicon.svg` | Favicon (all modern browsers) |
+| `favicon.ico` | 16–256 px fallback for older browsers and Windows shortcuts |
+| `icon-512.png` | Apple touch icon, auth page badge, PWA-scale icon |
+| `brand.css` | Swaps the two logo variants off the site's `html.dark` class |
+
+Design: a four-point spark (the "red-carpet moment") on the site's own gradient
+`#0ea5e9 → #0284c7 → #f59e0b`, with the wordmark stacked under it.
+
+Colour choices were contrast-checked, not eyeballed:
+
+| Pairing | Ratio |
+|---|---|
+| Navy `#0c4a6e` on white | 9.46:1 |
+| Deep amber `#b45309` on white | 5.02:1 |
+| White on `#111827` (dark header) | 17.74:1 |
+| Gold `#f59e0b` on `#111827` | 8.26:1 |
+
 ## Notes
 
 - `temp/assets/img/home-2/img/slider/fm-bg.jpg` returns 404 on the live site; it is filled in here.
@@ -43,3 +69,5 @@ Category tiles and the hero background now use real red-carpet / event shots (al
   they point to the catalog page in this mirror.
 - The booking QR code stays blank until a payment method is picked — same as the live site.
 - Forms (`login`, `register`, `contact`, bookings) are static; they do not submit anywhere.
+- Tailwind, Lucide and Alpine load from CDN, so the first paint needs a connection; only the
+  fonts fall back offline.
