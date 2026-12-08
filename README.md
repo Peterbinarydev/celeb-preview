@@ -14,8 +14,10 @@ Opening `home.html` by double-click works too; the folder links need the server.
 
 ## What's inside
 
-- 51 pages: home, catalog, login, register, contact, forgot-password,
-  32 booking/donation/fan-card pages (ids 9-20), 8 membership cards.
+- 113 pages: home, catalog (3 pages + empty state), login, register, contact, forgot-password,
+  90 booking/donation/fan-card pages (celebrity ids 9-38), 8 membership cards.
+- The roster is 30 celebrities over 3 catalog pages (12 / 12 / 6). `?page=2` and `?page=3` work;
+  anything past 3 lands on `book_celebrity/empty.html`.
 - `assets/brand/` — the Remedy Celebify logo set (see below).
 - `storage/app/public/uploads/` — portrait art.
 - `temp/assets/img/home-2/` — theme imagery.
