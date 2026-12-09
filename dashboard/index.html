@@ -344,15 +344,21 @@
                     <!-- Stat cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         <template x-for="s in stats" :key="s.label">
-                            <div class="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
-                                <div class="flex items-center justify-between mb-4">
-                                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400" x-text="s.label"></span>
-                                    <span class="w-10 h-10 rounded-full flex items-center justify-center" :class="s.tone">
+                            <div class="group relative overflow-hidden bg-white dark:bg-gray-800/90 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+                                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary-500 via-primary-600 to-accent-500"></div>
+                                <div class="flex items-start justify-between mb-5">
+                                    <div>
+                                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500" x-text="s.label"></p>
+                                    </div>
+                                    <span class="w-11 h-11 rounded-xl flex items-center justify-center ring-1 ring-inset ring-white/40 shadow-sm" :class="s.tone">
                                         <i :data-lucide="s.icon" class="w-5 h-5"></i>
                                     </span>
                                 </div>
-                                <p class="text-3xl font-bold text-gray-900 dark:text-white" x-text="s.value"></p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1" x-text="s.note"></p>
+                                <div class="flex items-end justify-between gap-3">
+                                    <p class="font-display text-4xl font-bold tracking-tight text-gray-900 dark:text-white" x-text="s.value"></p>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" x-show="s.trend" x-text="s.trend"></span>
+                                </div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1.5" x-text="s.note"></p>
                             </div>
                         </template>
                     </div>
@@ -361,7 +367,7 @@
 
                         <!-- Bookings -->
                         <div class="lg:col-span-2 space-y-6">
-                            <div class="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                            <div class="bg-white dark:bg-gray-800/90 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden">
                                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-6 border-b border-gray-200 dark:border-gray-700">
                                     <h2 class="text-xl font-bold text-gray-900 dark:text-white">Your bookings</h2>
                                     <div class="flex gap-2">
@@ -400,16 +406,24 @@
                             </div>
 
                             <!-- Saved celebrities -->
-                            <div class="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="bg-white dark:bg-gray-800/90 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow duration-300 p-6">
                                 <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Suggested celebrities</h2>
                                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Picked for you based on what is popular right now.</p>
-                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                                     <template x-for="c in saved" :key="c.id">
-                                        <a :href="'../book_celebrity_now/' + c.id + '/booking/index.html'" class="group">
-                                            <div class="aspect-square rounded-xl overflow-hidden">
-                                                <img :src="c.img" :alt="c.name" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">
+                                        <a :href="'../book_celebrity_now/' + c.id + '/booking/index.html'"
+                                           class="group relative block rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 ring-1 ring-black/5">
+                                            <div class="aspect-square overflow-hidden">
+                                                <img :src="c.img" :alt="c.name" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
                                             </div>
-                                            <p class="mt-2 text-sm font-medium text-gray-900 dark:text-white truncate" x-text="c.name"></p>
+                                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-70 group-hover:opacity-90 transition-opacity duration-300"></div>
+                                            <div class="absolute inset-x-0 bottom-0 p-3">
+                                                <p class="text-sm font-semibold text-white truncate drop-shadow" x-text="c.name"></p>
+                                                <p class="text-[11px] text-white/70 truncate" x-text="c.role"></p>
+                                            </div>
+                                            <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-white"></i>
+                                            </span>
                                         </a>
                                     </template>
                                 </div>
@@ -418,7 +432,7 @@
 
                         <!-- Sidebar -->
                         <div class="space-y-6">
-                            <div class="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="bg-white dark:bg-gray-800/90 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow duration-300 p-6">
                                 <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Profile</h2>
                                 <div class="flex items-center gap-4 mb-6">
                                     <div class="w-14 h-14 rounded-full bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white text-xl font-bold" x-text="initials"></div>
@@ -434,7 +448,7 @@
                                 </dl>
                             </div>
 
-                            <div class="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="bg-white dark:bg-gray-800/90 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow duration-300 p-6">
                                 <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Quick actions</h2>
                                 <div class="space-y-2">
                                     <a href="../book_celebrity/index.html" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
@@ -591,10 +605,10 @@ function dashboard() {
       const upcoming = this.bookings.filter(b => b.status === 'confirmed').length;
       const spent = this.bookings.reduce((n, b) => n + (Number(String(b.total).replace(/[^0-9]/g, '')) || 0), 0);
       return [
-        { label: 'Upcoming', value: upcoming, note: 'confirmed bookings', icon: 'calendar-check', tone: 'bg-primary-500/10 text-primary-600' },
-        { label: 'Total bookings', value: this.bookings.length, note: 'all time', icon: 'ticket', tone: 'bg-accent-500/10 text-accent-600' },
-        { label: 'Spent', value: '$' + spent.toLocaleString(), note: 'across all bookings', icon: 'wallet', tone: 'bg-emerald-500/10 text-emerald-600' },
-        { label: 'Fan cards', value: this.fanCards, note: 'active', icon: 'id-card', tone: 'bg-violet-500/10 text-violet-600' }
+        { trend: upcoming ? '+' + upcoming : '', label: 'Upcoming', value: upcoming, note: 'confirmed bookings', icon: 'calendar-check', tone: 'bg-primary-500/10 text-primary-600' },
+        { trend: '', label: 'Total bookings', value: this.bookings.length, note: 'all time', icon: 'ticket', tone: 'bg-accent-500/10 text-accent-600' },
+        { trend: '', label: 'Spent', value: '$' + spent.toLocaleString(), note: 'across all bookings', icon: 'wallet', tone: 'bg-emerald-500/10 text-emerald-600' },
+        { trend: '', label: 'Fan cards', value: this.fanCards, note: 'active', icon: 'id-card', tone: 'bg-violet-500/10 text-violet-600' }
       ];
     },
     visibleBookings() {
@@ -691,6 +705,14 @@ window.CelebifyAuth = (function () {
     }
   };
 })();
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.lucide) lucide.createIcons();
+});
+// Alpine renders the dashboard after DOMContentLoaded; rebuild icons once it has.
+setTimeout(function () { if (window.lucide) lucide.createIcons(); }, 120);
+setTimeout(function () { if (window.lucide) lucide.createIcons(); }, 600);
 </script>
 </body>
 </html>
